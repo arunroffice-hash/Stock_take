@@ -11,6 +11,7 @@ from waitress import serve
 
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(APP_DIR, 'stocktake.db')
+BINS_PATH = os.path.join(APP_DIR, 'bins.xlsx')
 PAGE_SIZE = 500
 
 app = Flask(__name__)
@@ -30,6 +31,33 @@ def get_db_conn():
     conn.row_factory = sqlite3.Row
     conn.create_function('REGEXP', 2, lambda pattern, value: 1 if re.search(pattern, str(value or '')) else 0)
     return conn
+
+
+def seed_bin_master(cur):
+    cur.execute(
+        '''
+        CREATE TABLE IF NOT EXISTS bin_master (
+            bin_location TEXT PRIMARY KEY
+        )
+        '''
+    )
+
+    existing_count = cur.execute('SELECT COUNT(*) FROM bin_master').fetchone()[0]
+    if existing_count > 0 or not os.path.exists(BINS_PATH):
+        return
+
+    df = pd.read_excel(BINS_PATH)
+    if df.empty:
+        return
+
+    bin_locations = []
+    for value in df.iloc[:, 0].dropna().astype(str):
+        normalized_value = value.strip()
+        if normalized_value:
+            bin_locations.append((normalized_value,))
+
+    if bin_locations:
+        cur.executemany('INSERT OR IGNORE INTO bin_master (bin_location) VALUES (?)', bin_locations)
 
 
 def init_db():
@@ -75,6 +103,7 @@ def init_db():
     log_cols = [row['name'] for row in cur.fetchall()]
     if 'user_name' not in log_cols:
         cur.execute('ALTER TABLE logs ADD COLUMN user_name TEXT')
+    seed_bin_master(cur)
     conn.commit()
     conn.close()
 
