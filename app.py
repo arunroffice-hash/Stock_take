@@ -14,7 +14,7 @@ DB_PATH = os.path.join(APP_DIR, 'stocktake.db')
 PAGE_SIZE = 500
 
 app = Flask(__name__)
-app.secret_key = 'change_this_secret_in_production'
+app.secret_key = os.environ.get('SECRET_KEY', 'change_this_secret_in_production')
 app.config['SESSION_COOKIE_HTTPONLY'] = True
 app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
 app.config['SESSION_PERMANENT'] = False
@@ -453,4 +453,6 @@ def logs():
 
 if __name__ == '__main__':
     init_db()
-    serve(app, host='0.0.0.0', port=8080, threads=8)
+    port = int(os.environ.get('PORT', '8080'))
+    threads = int(os.environ.get('WAITRESS_THREADS', '8'))
+    serve(app, host='0.0.0.0', port=port, threads=threads)
