@@ -1,0 +1,21 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}HRU Logistics{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="top-bar">
+    <div class="brand">HRU Logistics</div>
+    <div class="user-info">{% if session.get('user') %}{{ session.get('user') }}{% endif %}</div>
+  </div>
+  <header class="title-bar">
+    <div class="title-text">{% block header %}HRU Logistics{% endblock %}</div>
+  </header>
+  <main class="page-content">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

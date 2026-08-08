@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Menu - HRU Logistics{% endblock %}
+{% block header %}Main Menu{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="header-row">
+    <div class="count">Logged in as <strong>{{ username }}</strong></div>
+    <div class="button-row">
+      <a class="btn nav-link" href="/logout">Logout</a>
+    </div>
+  </div>
+  <div class="button-row">
+    <a class="btn" href="/rf">RF (Stock Entry)</a>
+    {% if role == 'admin' %}
+      <a class="btn" href="/ui">UI (Data View + Export)</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

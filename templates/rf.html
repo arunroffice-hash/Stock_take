@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+{% block title %}RF Stock Entry - HRU Logistics{% endblock %}
+{% block header %}RF Stock Entry{% endblock %}
+{% block content %}
+<div class="container">
+  <h2 id="stepTitle" class="step-title">Scan Bin Location</h2>
+  <div id="stepHint" class="hint">Enter or scan value, then press Enter.</div>
+  <div id="valueReference" class="reference"></div>
+  <form id="rfForm" autocomplete="off">
+    <input id="stepInput" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+    <div id="halfButtons" class="half-buttons" style="display:none">
+      <button type="button" id="halfA" class="half-btn">A</button>
+      <button type="button" id="halfB" class="half-btn">B</button>
+    </div>
+    <div class="button-row">
+      <button type="button" id="prevBtn">Prev</button>
+      <button type="button" id="nextBtn">Next</button>
+      <button type="button" id="exitBtn">Exit</button>
+    </div>
+  </form>
+</div>
+
+<script>
+  const stepInput = document.getElementById('stepInput');
+  const stepTitle = document.getElementById('stepTitle');
+  const stepHint = document.getElementById('stepHint');
+  const valueReference = document.getElementById('valueReference');
+  const halfButtons = document.getElementById('halfButtons');
+  const halfA = document.getElementById('halfA');
+  const halfB = document.getElementById('halfB');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const exitBtn = document.getElementById('exitBtn');
+  const form = document.getElementById('rfForm');
+
+  const steps = [
+    { key: 'bin_location', label: 'Scan Bin Location', placeholder: 'Bin Location', inputmode: 'text' },
+    { key: 'item_number', label: 'Scan Item Number', placeholder: 'Item Number', inputmode: 'text' },
+    { key: 'item_qty', label: 'Enter Quantity', placeholder: 'Quantity', inputmode: 'numeric' },
+    { key: 'year', label: 'Enter Year (YYYY)', placeholder: 'Year', inputmode: 'numeric' },
+    { key: 'half', label: 'Select Year Half', placeholder: '', inputmode: 'text' }
+  ];
+
+  const data = {
+    bin_location: '',
+    item_number: '',
+    item_qty: '',
+    year: '',
+    half: ''
+  };
+
+  let currentStep = 0;
+  let submitting = false;
+
+  const msg = document.createElement('div');
+  msg.style.position = 'fixed';
+  msg.style.left = '50%';
+  msg.style.top = '10%';
+  msg.style.transform = 'translateX(-50%)';
+  msg.style.padding = '10px 16px';
+  msg.style.background = '#0a0';
+  msg.style.color = '#fff';
+  msg.style.borderRadius = '6px';
+  msg.style.display = 'none';
+  msg.style.zIndex = '999';
+  document.body.appendChild(msg);
+
+  function updateStep() {
+    const step = steps[currentStep];
+    stepTitle.textContent = step.label;
+    
+    if (currentStep === steps.length - 1) {
+      stepInput.style.display = 'none';
+      halfButtons.style.display = 'flex';
+      stepHint.textContent = 'Select A or B to submit.';
+      prevBtn.disabled = false;
+      nextBtn.textContent = 'Next';
+    } else {
+      stepInput.style.display = 'block';
+      halfButtons.style.display = 'none';
+      stepInput.placeholder = step.placeholder;
+      stepInput.inputMode = step.inputmode;
+      stepInput.value = data[step.key] || '';
+      stepInput.focus();
+      stepHint.textContent = 'Press Enter to continue.';
+      prevBtn.disabled = currentStep === 0;
+      nextBtn.textContent = currentStep === steps.length - 2 ? 'Next' : 'Next';
+    }
+    
+    updateReference();
+  }
+
+  function updateReference() {
+    const parts = [];
+    if (data.bin_location) parts.push('Bin: ' + data.bin_location);
+    if (data.item_number) parts.push('Item: ' + data.item_number);
+    if (data.item_qty) parts.push('Qty: ' + data.item_qty);
+    if (data.year) parts.push('Year: ' + data.year);
+    valueReference.textContent = parts.join(' | ');
+  }
+
+  function stripNewlines(value) {
+    return value.replace(/\r|\n/g, '').trim();
+  }
+
+  function validateCurrent(value) {
+    if (!value) return 'Value cannot be empty.';
+    if (steps[currentStep].key === 'year' && !/^\d{4}$/.test(value)) return 'Year must be 4 digits.';
+    if (steps[currentStep].key === 'item_qty' && !/^\d+$/.test(value)) return 'Quantity must be numeric.';
+    return '';
+  }
+
+  function saveCurrent() {
+    const value = stripNewlines(stepInput.value);
+    const error = validateCurrent(value);
+    if (error) {
+      showError(error);
+      return false;
+    }
+    data[steps[currentStep].key] = value;
+    return true;
+  }
+
+  function goNext() {
+    if (!saveCurrent()) return;
+    if (currentStep < steps.length - 1) {
+      currentStep += 1;
+      updateStep();
+      return;
+    }
+  }
+
+  function goPrev() {
+    if (currentStep === 0) return;
+    currentStep -= 1;
+    updateStep();
+  }
+
+  function goExit() {
+    window.location = '/menu';
+  }
+
+  function showError(text) {
+    alert(text);
+  }
+
+  function showSuccess(text) {
+    msg.textContent = text;
+    msg.style.display = 'block';
+    setTimeout(() => { msg.style.display = 'none'; }, 1000);
+  }
+
+  function resetFlow() {
+    data.bin_location = '';
+    data.item_number = '';
+    data.item_qty = '';
+    data.year = '';
+    data.half = '';
+    currentStep = 0;
+    updateStep();
+  }
+
+  async function submitAll(half) {
+    if (submitting) return;
+    submitting = true;
+    
+    const finalYear = data.year + half;
+    
+    const payload = {
+      bin_location: data.bin_location,
+      item_number: data.item_number,
+      item_qty: data.item_qty,
+      year: finalYear
+    };
+    try {
+      const response = await fetch('/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      submitting = false;
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({}));
+        showError(error.error || 'Save failed');
+        return;
+      }
+      const result = await response.json().catch(() => ({}));
+      if (result.success) {
+        showSuccess('Saved');
+        resetFlow();
+      } else {
+        showError(result.error || 'Save failed');
+      }
+    } catch (err) {
+      submitting = false;
+      showError('Network error');
+    }
+  }
+
+  stepInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      goNext();
+    }
+  });
+
+  stepInput.addEventListener('input', (e) => {
+    const value = stepInput.value;
+    if (value.includes('\n') || value.includes('\r')) {
+      stepInput.value = stripNewlines(value);
+      goNext();
+    }
+  });
+
+  halfA.addEventListener('click', () => submitAll('A'));
+  halfB.addEventListener('click', () => submitAll('B'));
+
+  prevBtn.addEventListener('click', goPrev);
+  nextBtn.addEventListener('click', goNext);
+  exitBtn.addEventListener('click', goExit);
+
+  window.onload = updateStep;
+</script>
+{% endblock %}

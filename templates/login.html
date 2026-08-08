@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Login - HRU Logistics{% endblock %}
+{% block header %}Login{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="card">
+    <h2 class="align-center">Stocktake Login</h2>
+    {% if error %}<div class="error">{{ error }}</div>{% endif %}
+    <form method="post" action="/login">
+      <input name="username" placeholder="Username" required autofocus>
+      <input name="password" placeholder="Password" type="password" required>
+      <button type="submit">Login</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

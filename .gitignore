@@ -1,0 +1,13 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Local data and credentials
+cookies.txt
+stocktake.db
+tmp_*.py
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
