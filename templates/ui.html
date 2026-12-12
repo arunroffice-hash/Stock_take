@@ -1,92 +1,90 @@
-{% extends 'base.html' %}
+{% extends 'base_admin.html' %}
 {% block title %}Data View - HRU Logistics{% endblock %}
 {% block header %}Stocktake Records{% endblock %}
 {% block content %}
-<div style="max-width:1200px;margin:0 auto;padding:0">
-  <div class="header-row" style="margin-bottom:14px">
+<div>
+  <div class="header-row">
     <div class="count">Total records: <strong>{{ total }}</strong></div>
-    <div class="button-row" style="gap:6px;flex:1;justify-content:flex-end;align-items:center">
-      <a class="btn nav-link" href="/menu" style="flex:0 0 auto">Menu</a>
-      <a class="btn nav-link" href="/logs" style="flex:0 0 auto">View Logs</a>
-      <button class="btn" type="button" onclick="location.reload()" style="flex:0 0 auto">Refresh</button>
+    <div class="button-row">
+      <a class="btn" href="/menu">Menu</a>
+      <a class="btn" href="/logs">View Logs</a>
+      <button class="btn" type="button" onclick="location.reload()">Refresh</button>
     </div>
   </div>
 
-  <div style="margin-bottom:16px;display:flex;gap:12px;flex-wrap:wrap">
-    <div style="background:#f9fafb;border:1px solid #d9d9d9;border-radius:8px;padding:12px;min-width:220px;flex:0 0 auto">
-      <div style="font-weight:700;margin-bottom:8px">Zone summary table</div>
-      <table style="width:100%;border-collapse:collapse;font-size:13px">
-        <tbody>
-          <tr><td style="padding:4px 6px">Zone 1</td><td style="padding:4px 6px;text-align:right">{{ zone_counts['Zone 1'] }}</td></tr>
-          <tr><td style="padding:4px 6px">Zone 2</td><td style="padding:4px 6px;text-align:right">{{ zone_counts['Zone 2'] }}</td></tr>
-          <tr><td style="padding:4px 6px">Zone 3</td><td style="padding:4px 6px;text-align:right">{{ zone_counts['Zone 3'] }}</td></tr>
-        </tbody>
-      </table>
-    </div>
+  <div class="stat">
+    <h3>Remaining locations by zone</h3>
+    <table>
+      <tbody>
+        <tr><td>Zone 1</td><td>{{ zone_counts['Zone 1'] }}</td></tr>
+        <tr><td>Zone 2</td><td>{{ zone_counts['Zone 2'] }}</td></tr>
+        <tr><td>Zone 3</td><td>{{ zone_counts['Zone 3'] }}</td></tr>
+      </tbody>
+    </table>
   </div>
 
   {% if is_admin %}
-  <form method="get" action="{{ url_for('ui') }}" class="filter-row" style="margin-bottom:16px;gap:8px;align-items:center;flex-wrap:wrap">
-    <label style="margin:0;flex:1 1 220px">Bin Location:<input type="text" name="bin_location" value="{{ bin_location }}" style="margin:0;width:100%"></label>
-    <label style="margin:0;flex:1 1 220px">Item Number:<input type="text" name="item_number" value="{{ item_number }}" style="margin:0;width:100%"></label>
-    <label style="margin:0;flex:1 1 220px">User Name:<input type="text" name="user_name" value="{{ user_name }}" style="margin:0;width:100%"></label>
-    <label style="margin:0;flex:1 1 220px">Year:<input type="text" name="year" value="{{ year|default('') }}" style="margin:0;width:100%"></label>
-    <div style="display:flex;gap:8px;flex:0 0 auto">
-      <button class="btn" type="submit">Search</button>
+  <form method="get" action="{{ url_for('ui') }}" class="filter-row">
+    <label>Bin Location:<input type="text" name="bin_location" value="{{ bin_location }}"></label>
+    <label>Item Number:<input type="text" name="item_number" value="{{ item_number }}"></label>
+    <label>User Name:<input type="text" name="user_name" value="{{ user_name }}"></label>
+    <label>Year:<input type="text" name="year" value="{{ year|default('') }}"></label>
+    <div class="button-row">
+      <button class="btn primary" type="submit">Search</button>
       <a class="btn" href="{{ url_for('ui') }}">Clear</a>
     </div>
   </form>
   {% endif %}
 
-  <form method="post" action="/export" class="filter-row" style="margin-bottom:16px">
-    <label style="margin:0;flex:0 0 auto">Start:<input type="datetime-local" name="start" style="margin:0;width:200px"></label>
-    <label style="margin:0;flex:0 0 auto">End:<input type="datetime-local" name="end" style="margin:0;width:200px"></label>
+  <form method="post" action="/export" class="filter-row">
+    <label style="flex:0 0 210px">Start:<input type="datetime-local" name="start"></label>
+    <label style="flex:0 0 210px">End:<input type="datetime-local" name="end"></label>
     {% if is_admin %}
       <input type="hidden" name="bin_location" value="{{ bin_location }}">
       <input type="hidden" name="item_number" value="{{ item_number }}">
       <input type="hidden" name="user_name" value="{{ user_name }}">
       <input type="hidden" name="year" value="{{ year|default('') }}">
     {% endif %}
-    <button class="btn" type="submit" name="export_mode" value="default" style="flex:0 0 auto">Export</button>
-    <button class="btn" type="submit" name="export_mode" value="valid" style="flex:0 0 auto">Export Valid</button>
-    <button class="btn" type="submit" name="export_mode" value="invalid" style="flex:0 0 auto">Export Invalid</button>
+    <button class="btn" type="submit" name="export_mode" value="default" >Export</button>
+    <button class="btn" type="submit" name="export_mode" value="valid" >Export Valid</button>
+    <button class="btn" type="submit" name="export_mode" value="invalid" >Export Invalid</button>
     {% if is_admin %}
-      <button class="btn" type="submit" name="export_mode" value="remaining" style="flex:0 0 auto;margin-left:8px">Remaining Locations</button>
+      <button class="btn" type="submit" name="export_mode" value="remaining">Remaining Locations</button>
     {% endif %}
-    <button class="btn" type="button" onclick="deleteSelected()" style="flex:0 0 auto;background:#d32f2f;color:#fff;border:1px solid #b71c1c;margin-left:8px">Delete Selected</button>
-    <span id="selected-count" style="font-size:14px;color:#333;padding:0 10px;white-space:nowrap">0 selected</span>
+    <button class="btn danger" type="button" onclick="deleteSelected()">Delete Selected</button>
+    <span id="selected-count" class="count" style="white-space:nowrap">0 selected</span>
   </form>
 
-  <div class="table-wrapper" style="font-size:14px">
-    <table style="font-size:14px">
+  <div class="table-wrapper">
+    <table>
       <thead>
         <tr>
-          <th style="padding:10px;text-align:center;width:50px"><input type="checkbox" id="select-all" onchange="toggleSelectAll(this)"></th>
-          <th style="padding:10px">Bin Location</th>
-          <th style="padding:10px">Item Number</th>
-          <th style="padding:10px">Item Qty</th>
-          <th style="padding:10px">Year</th>
-          <th style="padding:10px">User Name</th>
-          <th style="padding:10px">Timestamp</th>
-          <th style="padding:10px;text-align:center;width:50px">Action</th>
+          <th style="text-align:center;width:50px"><input type="checkbox" id="select-all" onchange="toggleSelectAll(this)"></th>
+          <th>Bin Location</th>
+          <th>Item Number</th>
+          <th>Item Qty</th>
+          <th>Year</th>
+          <th>User Name</th>
+          <th>Timestamp</th>
+          <th style="text-align:center;width:50px">Action</th>
         </tr>
       </thead>
       <tbody>
         {% for r in rows %}
         <tr>
-          <td style="padding:10px;text-align:center"><input type="checkbox" class="row-checkbox" value="{{ r['id'] }}"></td>
-          <td style="padding:10px">{{ r['bin_location'] }}</td>
-          <td style="padding:10px">{{ r['item_number'] }}</td>
-          <td style="padding:10px">{{ r['item_qty'] }}</td>
-          <td style="padding:10px">{{ r['year'] }}</td>
-          <td style="padding:10px">{{ r['user_name'] }}</td>
-          <td style="padding:10px">{{ r['timestamp'] }}</td>
-          <td style="padding:10px;text-align:center">
-            <button type="button" class="delete-btn" onclick="deleteRecord({{ r['id'] }})" title="Delete" style="background:none;border:none;cursor:pointer;font-size:18px;padding:0;color:#d32f2f">🗑</button>
+          <td style="text-align:center"><input type="checkbox" class="row-checkbox" value="{{ r['id'] }}"></td>
+          <td>{{ r['bin_location'] }}</td>
+          <td>{{ r['item_number'] }}</td>
+          <td>{{ r['item_qty'] }}</td>
+          <td>{{ r['year'] }}</td>
+          <td>{{ r['user_name'] }}</td>
+          <td>{{ r['timestamp'] }}</td>
+          <td style="text-align:center">
+            <button type="button" class="delete-btn iconbtn" onclick="deleteRecord({{ r['id'] }})" title="Delete">🗑</button>
           </td>
         </tr>
         {% else %}
-        <tr><td colspan="8" style="padding:10px;text-align:center">No records</td></tr>
+        <tr><td colspan="8" style="text-align:center;color:var(--muted)">No records</td></tr>
         {% endfor %}
       </tbody>
     </table>
@@ -97,11 +95,11 @@
   {% if total_pages == 0 %}
     {% set total_pages = 1 %}
   {% endif %}
-  <div class="pagination-row" style="display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap">
-    <div style="color:#555;font-size:13px;flex:1 1 auto;min-width:220px">
+  <div class="pager">
+    <div>
       Page {{ page }} of {{ total_pages }} &mdash; Showing {{ rows|length }} of {{ total }} filtered
     </div>
-    <div style="display:flex;gap:8px;flex:0 0 auto">
+    <div>
       <a class="btn" href="{{ url_for('ui') }}?page={{ page-1 }}{% if bin_location %}&bin_location={{ bin_location|urlencode }}{% endif %}{% if item_number %}&item_number={{ item_number|urlencode }}{% endif %}{% if user_name %}&user_name={{ user_name|urlencode }}{% endif %}{% if year %}&year={{ year|urlencode }}{% endif %}" style="{% if page <= 1 %}pointer-events:none;opacity:0.5;{% endif %}">Previous</a>
       <a class="btn" href="{{ url_for('ui') }}?page={{ page+1 }}{% if bin_location %}&bin_location={{ bin_location|urlencode }}{% endif %}{% if item_number %}&item_number={{ item_number|urlencode }}{% endif %}{% if user_name %}&user_name={{ user_name|urlencode }}{% endif %}{% if year %}&year={{ year|urlencode }}{% endif %}" style="{% if page >= total_pages %}pointer-events:none;opacity:0.5;{% endif %}">Next</a>
     </div>

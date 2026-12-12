@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+{% extends 'base_admin.html' if role == 'admin' else 'base.html' %}
 {% block title %}Menu - HRU Logistics{% endblock %}
 {% block header %}Main Menu{% endblock %}
 {% block content %}

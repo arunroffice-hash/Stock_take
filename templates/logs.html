@@ -1,43 +1,43 @@
-{% extends 'base.html' %}
+{% extends 'base_admin.html' %}
 {% block title %}Audit Logs - HRU Logistics{% endblock %}
 {% block header %}Audit Logs{% endblock %}
 {% block content %}
-<div style="max-width:1200px;margin:0 auto;padding:0">
-  <div class="header-row" style="margin-bottom:14px">
+<div>
+  <div class="header-row">
     <div class="count">Total log entries: <strong>{{ total }}</strong></div>
-    <div class="button-row" style="gap:6px;flex:1;justify-content:flex-end">
-      <a class="btn nav-link" href="/ui" style="flex:0 0 auto">Back to Records</a>
-      <a class="btn nav-link" href="/menu" style="flex:0 0 auto">Menu</a>
-      <button class="btn" type="button" onclick="location.reload()" style="flex:0 0 auto">Refresh</button>
+    <div class="button-row">
+      <a class="btn" href="/ui">Back to Records</a>
+      <a class="btn" href="/menu">Menu</a>
+      <button class="btn" type="button" onclick="location.reload()">Refresh</button>
     </div>
   </div>
 
-  <div class="table-wrapper" style="font-size:14px">
-    <table style="font-size:14px">
+  <div class="table-wrapper">
+    <table>
       <thead>
         <tr>
-          <th style="padding:10px">Bin Location</th>
-          <th style="padding:10px">Item Number</th>
-          <th style="padding:10px">Item Qty</th>
-          <th style="padding:10px">Year</th>
-          <th style="padding:10px">User Name</th>
-          <th style="padding:10px">Action Type</th>
-          <th style="padding:10px">Timestamp</th>
+          <th>Bin Location</th>
+          <th>Item Number</th>
+          <th>Item Qty</th>
+          <th>Year</th>
+          <th>User Name</th>
+          <th>Action Type</th>
+          <th>Timestamp</th>
         </tr>
       </thead>
       <tbody>
         {% for r in rows %}
-        <tr style="{% if r['action_type'] == 'DELETED' %}background:#ffebee{% endif %}">
-          <td style="padding:10px">{{ r['bin_location'] }}</td>
-          <td style="padding:10px">{{ r['item_number'] }}</td>
-          <td style="padding:10px">{{ r['item_qty'] }}</td>
-          <td style="padding:10px">{{ r['year'] }}</td>
-          <td style="padding:10px">{{ r['user_name'] }}</td>
-          <td style="padding:10px;font-weight:600;{% if r['action_type'] == 'DELETED' %}color:#d32f2f{% elif r['action_type'] == 'CREATED' %}color:#388e3c{% endif %}">{{ r['action_type'] }}</td>
-          <td style="padding:10px">{{ r['timestamp'] }}</td>
+        <tr{% if r['action_type'] == 'DELETED' %} class="deleted"{% endif %}>
+          <td>{{ r['bin_location'] }}</td>
+          <td>{{ r['item_number'] }}</td>
+          <td>{{ r['item_qty'] }}</td>
+          <td>{{ r['year'] }}</td>
+          <td>{{ r['user_name'] }}</td>
+          <td><span class="tag{% if r['action_type'] == 'DELETED' %} deleted{% elif r['action_type'] == 'CREATED' %} created{% endif %}">{{ r['action_type'] }}</span></td>
+          <td>{{ r['timestamp'] }}</td>
         </tr>
         {% else %}
-        <tr><td colspan="6" style="padding:10px;text-align:center">No log entries</td></tr>
+        <tr><td colspan="7" style="text-align:center;color:var(--muted)">No log entries</td></tr>
         {% endfor %}
       </tbody>
     </table>
